@@ -21,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 import org.testng.annotations.Optional;
 import org.testng.annotations.Listeners;
 import listeners.TestListener;
+import retry.RetryAnalyzer;
 import utils.TestDataUtils;
 
 @Listeners(TestListener.class)
@@ -44,7 +45,7 @@ public class LaunchTest {
 		return TestDataUtils.getLoginData();
 	}
 
-	@Test(groups = { "Smoke", "Regression" }, dataProvider = "loginData")
+	@Test(groups = { "Smoke", "Regression" }, dataProvider = "loginData", retryAnalyzer = RetryAnalyzer.class)
 	public void loginWithValidCredentials(String username, String password, String productName, String firstName,
 			String lastName, String zipCode) {
 		System.out.println("----------------------------------");

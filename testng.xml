@@ -2,7 +2,6 @@
 	<test name="Edge Test">
 		<parameter name="browser" value="edge" />
 
-
 		<listeners>
 			<listener class-name="retry.RetryAnnotationTransformer" />
 		</listeners>
