@@ -38,6 +38,22 @@ public class ExcelUtils {
 		return sheet.getRow(0).getLastCellNum();
 	}
 
+	public static int getColumnIndex(String sheetName, String headerName) {
+		Sheet sheet = workbook.getSheet(sheetName);
+		if (sheet == null || sheet.getRow(0) == null) {
+			return -1;
+		}
+
+		Row headerRow = sheet.getRow(0);
+		DataFormatter formatter = new DataFormatter();
+		for (Cell cell : headerRow) {
+			if (headerName.equalsIgnoreCase(formatter.formatCellValue(cell).trim())) {
+				return cell.getColumnIndex();
+			}
+		}
+		return -1;
+	}
+
 	public static String getCellData(String sheetName, int rowNumber, int cellNumber) {
 
 		Sheet sheet = workbook.getSheet(sheetName);
