@@ -1,44 +1,58 @@
 package utils;
 
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Properties;
 
 public class ConfigReader {
 
-    private static Properties prop;
+    private static final String ENVIRONMENT_CONFIG = "config/config.properties";
+    private static volatile Properties properties;
 
-    static {
-        try {
-
-            // Load environment selector
-            Properties envProperties = new Properties();
-
-            try (FileInputStream envFile =
-                    new FileInputStream("src/test/resources/config/config.properties")) {
-
-                envProperties.load(envFile);
+    private static Properties getProperties() {
+        Properties loaded = properties;
+        if (loaded == null) {
+            synchronized (ConfigReader.class) {
+                loaded = properties;
+                if (loaded == null) {
+                    loaded = loadConfiguration();
+                    properties = loaded;
+                }
             }
+        }
+        return loaded;
+    }
 
-            String environment = envProperties.getProperty("environment");
+    private static Properties loadConfiguration() {
+        Properties environmentProperties = loadProperties(ENVIRONMENT_CONFIG);
+        String environment = environmentProperties.getProperty("environment");
 
-            // Load environment-specific configuration
-            prop = new Properties();
+        if (environment == null || environment.trim().isEmpty()) {
+            throw new IllegalStateException("Missing required 'environment' property in classpath resource '"
+                    + ENVIRONMENT_CONFIG + "'.");
+        }
 
-            try (FileInputStream configFile =
-                    new FileInputStream(
-                            "src/test/resources/config/config-" + environment + ".properties")) {
+        String environmentConfig = "config/config-" + environment.trim() + ".properties";
+        return loadProperties(environmentConfig);
+    }
 
-                prop.load(configFile);
+    private static Properties loadProperties(String resourcePath) {
+        Properties loaded = new Properties();
+
+        try (InputStream input = ConfigReader.class.getClassLoader().getResourceAsStream(resourcePath)) {
+            if (input == null) {
+                throw new IllegalStateException("Required configuration resource '" + resourcePath
+                        + "' was not found on the classpath. Ensure it is available under the config/ resource folder.");
             }
-
+            loaded.load(input);
+            return loaded;
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not read configuration resource '" + resourcePath + "'.", e);
         }
     }
 
     public static String getProperty(String key) {
-        return prop.getProperty(key);
+        return getProperties().getProperty(key);
     }
 
     public static String getBrowser() {
