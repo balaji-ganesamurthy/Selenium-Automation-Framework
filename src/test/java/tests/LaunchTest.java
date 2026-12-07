@@ -22,6 +22,7 @@ import org.testng.annotations.Optional;
 import org.testng.annotations.Listeners;
 import listeners.TestListener;
 import retry.RetryAnalyzer;
+import utils.ConfigReader;
 import utils.TestDataUtils;
 
 @Listeners(TestListener.class)
@@ -36,8 +37,15 @@ public class LaunchTest {
 
 	@BeforeMethod(alwaysRun = true)
 	@Parameters("browser")
-	public void browserSetUp(@Optional("chrome") String browser) {
-		BaseClass.setUp(browser);
+	public void browserSetUp(@Optional("") String browser) {
+		String selectedBrowser = browser;
+		if (selectedBrowser == null || selectedBrowser.trim().isEmpty()) {
+			selectedBrowser = ConfigReader.getBrowser();
+		}
+		if (selectedBrowser == null || selectedBrowser.trim().isEmpty()) {
+			selectedBrowser = "chrome";
+		}
+		BaseClass.setUp(selectedBrowser.trim());
 		}
 
 	@DataProvider(name = "loginData")
