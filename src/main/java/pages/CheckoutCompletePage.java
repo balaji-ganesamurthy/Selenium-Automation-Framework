@@ -15,7 +15,7 @@ public class CheckoutCompletePage extends BasePage {
     private By thankYouMessage =
             By.xpath("//h2[normalize-space(text())='Thank you for your order!']");
 
-    private By backHomeButton = By.id("back-toproducts");
+    private By backHomeButton = By.id("back-to-products");
 
     public boolean isCheckoutCompletePageDisplayed() {
         return isDisplayed(completeTitle);
