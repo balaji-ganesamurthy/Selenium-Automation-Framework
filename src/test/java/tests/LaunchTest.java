@@ -46,7 +46,7 @@ public class LaunchTest {
 			selectedBrowser = "chrome";
 		}
 		BaseClass.setUp(selectedBrowser.trim());
-		}
+	}
 
 	@DataProvider(name = "loginData")
 	public Object[][] getLoginData() {
@@ -56,7 +56,7 @@ public class LaunchTest {
 	@Test(groups = { "Smoke", "Regression" }, dataProvider = "loginData", retryAnalyzer = RetryAnalyzer.class)
 	public void loginWithValidCredentials(String username, String password, String productName, String firstName,
 			String lastName, String zipCode) {
-		System.out.println("----------------------------------");
+
 		System.out.println("Thread : " + Thread.currentThread().getName());
 		System.out.println("Browser: " + BaseClass.getDriver());
 		logger.info("Starting Login Test");
@@ -92,7 +92,7 @@ public class LaunchTest {
 		loginPage = homePage.clickLogout();
 		softAssert.assertTrue(loginPage.isLoginPageDisplayed(), "Login page was not displayed after logout");
 		softAssert.assertAll();
-		}
+	}
 
 	@AfterMethod(alwaysRun = true)
 	public void closeBrowser() {
