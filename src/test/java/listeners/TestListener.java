@@ -47,16 +47,16 @@ public class TestListener implements ITestListener {
 
 	    System.out.println("Test Failed: " + result.getName());
 
-	    ScreenshotUtils screenshotUtils =
-	            new ScreenshotUtils(BaseClass.getDriver());
-
-	    String screenshotPath =
-	            screenshotUtils.takeScreenshot(result.getName());
-
 	    extentTest.get().fail("Test Failed");
-	    extentTest.get().addScreenCaptureFromPath(screenshotPath);
-
-	    System.out.println("Failure screenshot captured: " + screenshotPath);
+	    try {
+	        ScreenshotUtils screenshotUtils = new ScreenshotUtils(BaseClass.getDriver());
+	        String screenshotPath = screenshotUtils.takeScreenshot(result.getName());
+	        extentTest.get().addScreenCaptureFromPath(screenshotPath);
+	        System.out.println("Failure screenshot captured: " + screenshotPath);
+	    } catch (RuntimeException e) {
+	        System.err.println("Could not capture or attach failure screenshot for '" + result.getName()
+	                + "': " + e.getMessage());
+	    }
 	    
 	    extentTest.remove();
 	}

@@ -1,60 +1,65 @@
 package utils;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 
 public class ScreenshotUtils {
 
-	private WebDriver driver;
+	private static final Path SCREENSHOT_DIRECTORY = Paths.get("target", "screenshots");
+	private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS");
+
+	private final WebDriver driver;
 
 	public ScreenshotUtils(WebDriver driver) {
-
 		this.driver = driver;
-
 	}
 
 	public String takeScreenshot(String testName) {
+		String safeTestName = sanitizeFileName(testName);
+		String fileName = safeTestName + "_" + LocalDateTime.now().format(TIMESTAMP_FORMAT) + ".png";
+		Path destination = SCREENSHOT_DIRECTORY.resolve(fileName);
 
-	    TakesScreenshot ts = (TakesScreenshot) driver;
-
-	    File sourceFile = ts.getScreenshotAs(OutputType.FILE);
-
-	    DateTimeFormatter formatter =
-	            DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
-
-	    String timestamp = LocalDateTime.now().format(formatter);
-
-	    String fileName = testName + "_" + timestamp + ".png";
-
-	    String directoryPath = "src/test/resources/screenshots/";
-
-	    File screenshotDirectory = new File(directoryPath);
-
-	    if (!screenshotDirectory.exists()) {
-	        screenshotDirectory.mkdirs();
-	    }
-
-	    File destinationFile =
-	            new File(directoryPath + fileName);
-
-	    try {
-	        FileUtils.copyFile(sourceFile, destinationFile);
-	    } catch (IOException e) {
-	        e.printStackTrace();
-	    }
-
-	    return destinationFile.getAbsolutePath();
+		try {
+			Files.createDirectories(SCREENSHOT_DIRECTORY);
+			Files.write(destination, captureScreenshot());
+			return destination.toAbsolutePath().toString();
+		} catch (IOException e) {
+			throw new IllegalStateException("Could not save screenshot to '" + destination.toAbsolutePath() + "'.", e);
+		}
 	}
 
 	public byte[] takeScreenshotAsBytes() {
-		TakesScreenshot ts = (TakesScreenshot) driver;
-		return ts.getScreenshotAs(OutputType.BYTES);
+		return captureScreenshot();
+	}
+
+	private byte[] captureScreenshot() {
+		if (driver == null) {
+			throw new IllegalStateException("Cannot capture screenshot because the WebDriver is null.");
+		}
+		if (!(driver instanceof TakesScreenshot)) {
+			throw new IllegalStateException("The configured WebDriver does not support screenshot capture.");
+		}
+
+		try {
+			return ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+		} catch (WebDriverException e) {
+			throw new IllegalStateException("WebDriver failed to capture a screenshot.", e);
+		}
+	}
+
+	private String sanitizeFileName(String testName) {
+		if (testName == null || testName.trim().isEmpty()) {
+			return "screenshot";
+		}
+		return testName.trim().replaceAll("[^a-zA-Z0-9._-]", "_");
 	}
 }
