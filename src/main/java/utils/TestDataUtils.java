@@ -1,44 +1,38 @@
 package utils;
 
 public class TestDataUtils {
-	
+
 	public static Object[][] getLoginData() {
-	    String sheetName = "LoginData";
-	    int rowCount = ExcelUtils.getRowCount(sheetName);
-	    int executableRows = 0;
-	    int runModeColumn = ExcelUtils.getColumnIndex(sheetName, "RunMode");
+		String sheetName = "LoginData";
+		String[] dataHeaders = { "Username", "Password", "Product", "FirstName", "LastName", "ZipCode" };
 
-	    for (int i = 1; i <= rowCount; i++) {
-	        String runMode = ExcelUtils.getCellData(sheetName, i, runModeColumn);
+		try (ExcelUtils excelUtils = new ExcelUtils()) {
+			int lastRowIndex = excelUtils.getLastRowIndex(sheetName);
+			int runModeColumn = excelUtils.getColumnIndex(sheetName, "RunMode");
+			int[] dataColumns = new int[dataHeaders.length];
+			for (int i = 0; i < dataHeaders.length; i++) {
+				dataColumns[i] = excelUtils.getColumnIndex(sheetName, dataHeaders[i]);
+			}
 
-	        if ("Y".equals(runMode)) {
-	            executableRows++;
-	        }
-	    }
+			int executableRows = 0;
+			for (int row = 1; row <= lastRowIndex; row++) {
+				if ("Y".equalsIgnoreCase(excelUtils.getCellData(sheetName, row, runModeColumn).trim())) {
+					executableRows++;
+				}
+			}
 
-	    Object[][] data = new Object[executableRows][6];
-	    String[] dataHeaders = {"Username", "Password", "Product", "FirstName", "LastName", "ZipCode"};
-	    int[] dataColumns = new int[dataHeaders.length];
-	    for (int i = 0; i < dataHeaders.length; i++) {
-	        dataColumns[i] = ExcelUtils.getColumnIndex(sheetName, dataHeaders[i]);
-	    }
+			Object[][] data = new Object[executableRows][dataHeaders.length];
+			int dataIndex = 0;
+			for (int row = 1; row <= lastRowIndex; row++) {
+				if ("Y".equalsIgnoreCase(excelUtils.getCellData(sheetName, row, runModeColumn).trim())) {
+					for (int column = 0; column < dataColumns.length; column++) {
+						data[dataIndex][column] = excelUtils.getCellData(sheetName, row, dataColumns[column]);
+					}
+					dataIndex++;
+				}
+			}
 
-	    int dataIndex = 0;
-
-	    for (int i = 1; i <= rowCount; i++) {
-
-	        String runMode = ExcelUtils.getCellData(sheetName, i, runModeColumn);
-
-	        if ("Y".equals(runMode)) {
-	            for (int column = 0; column < dataColumns.length; column++) {
-	                data[dataIndex][column] = ExcelUtils.getCellData(sheetName, i, dataColumns[column]);
-	            }
-
-	            dataIndex++;
-	        }
-	    }
-
-	    return data;
+			return data;
+		}
 	}
-
 }
