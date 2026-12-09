@@ -57,23 +57,24 @@ public class LaunchTest {
 	public void loginWithValidCredentials(String username, String password, String productName, String firstName,
 			String lastName, String zipCode) {
 
-		System.out.println("Thread : " + Thread.currentThread().getName());
-		System.out.println("Browser: " + BaseClass.getDriver());
+		logger.info("Running test on thread: {}", Thread.currentThread().getName());
+		logger.info("Active browser session: {}", BaseClass.getDriver());
 		logger.info("Starting Login Test");
 		LoginPage loginPage = new LoginPage(BaseClass.getDriver());
 		loginPage.enterUserName(username);
 		loginPage.enterPassword(password);
 		homePage = loginPage.clickLogin();
 		SoftAssert softAssert = new SoftAssert();
-		softAssert.assertTrue(homePage.isTitleDisplayed());
+		softAssert.assertTrue(homePage.isTitleDisplayed(), "Products page was not displayed after login.");
 		logger.info("User logged in successfully.");
-		softAssert.assertTrue(homePage.isShoppingCartDisplayed());
+		softAssert.assertTrue(homePage.isShoppingCartDisplayed(), "Shopping cart was not displayed on the Products page.");
 		homePage.addProductToCart(productName);
 		cartPage = homePage.clickShoppingCart();
-		softAssert.assertTrue(cartPage.isCartPageDisplayed());
-		softAssert.assertTrue(cartPage.isProductDisplayed(productName));
+		softAssert.assertTrue(cartPage.isCartPageDisplayed(), "Cart page was not displayed after opening the shopping cart.");
+		softAssert.assertTrue(cartPage.isProductDisplayed(productName),
+				"Selected product was not displayed in the cart: " + productName);
 		checkoutPage = cartPage.clickCheckout();
-		softAssert.assertTrue(checkoutPage.isCheckoutPageDisplayed());
+		softAssert.assertTrue(checkoutPage.isCheckoutPageDisplayed(), "Checkout information page was not displayed.");
 		checkoutPage.enterFirstName(firstName);
 		checkoutPage.enterLastName(lastName);
 		checkoutPage.enterZipCode(zipCode);
@@ -81,13 +82,14 @@ public class LaunchTest {
 		softAssert.assertEquals(checkoutPage.getLastName(), lastName, "Last Name was not entered correctly");
 		softAssert.assertEquals(checkoutPage.getZipCode(), zipCode, "ZIP Code was not entered correctly");
 		overviewPage = checkoutPage.clickContinue();
-		softAssert.assertTrue(overviewPage.isCheckoutOverviewPageDisplayed());
-		softAssert.assertTrue(overviewPage.isProductDisplayed(productName));
+		softAssert.assertTrue(overviewPage.isCheckoutOverviewPageDisplayed(), "Checkout overview page was not displayed.");
+		softAssert.assertTrue(overviewPage.isProductDisplayed(productName),
+				"Selected product was not displayed in checkout overview: " + productName);
 		completePage = overviewPage.clickFinish();
-		softAssert.assertTrue(completePage.isCheckoutCompletePageDisplayed());
-		softAssert.assertTrue(completePage.isThankYouMessageDisplayed());
+		softAssert.assertTrue(completePage.isCheckoutCompletePageDisplayed(), "Checkout completion page was not displayed.");
+		softAssert.assertTrue(completePage.isThankYouMessageDisplayed(), "Order confirmation thank-you message was not displayed.");
 		homePage = completePage.clickBackHome();
-		softAssert.assertTrue(homePage.isTitleDisplayed());
+		softAssert.assertTrue(homePage.isTitleDisplayed(), "Products page was not displayed after returning from order completion.");
 		homePage.clickHamburgerMenu();
 		loginPage = homePage.clickLogout();
 		softAssert.assertTrue(loginPage.isLoginPageDisplayed(), "Login page was not displayed after logout");
